@@ -44,7 +44,7 @@ PPO_RELEASES = (
     (
         THIRD_PPO_POLICY_VERSION,
         THIRD_MODEL_PATH,
-        "PPO Training 004",
+        "PPO Training 003",
         "Third PPO training release, trained with 5 parallel environments.",
     ),
     (

@@ -2,7 +2,7 @@
 # configs/training_environment.yaml.
 ppo:
   learning_rate: 0.0003
-  n_steps: 1000
+  n_steps: 1024
   batch_size: 64
   n_envs: 5
   n_epochs: 10
@@ -20,10 +20,10 @@ ppo:
   device: "auto"
   verbose: 0
   action_nvec: [2, 4, 25, 2, 4, 25]
-  total_timesteps: 300000
+  total_timesteps: 1000000
 
 checkpoint:
-  save_frequency: 10000
+  save_frequency: 20000
   save_path: "reports/checkpoints"
   name_prefix: "ppo_training"
 

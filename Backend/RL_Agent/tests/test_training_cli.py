@@ -470,11 +470,11 @@ def test_offline_training_configs_are_explicit_and_approved() -> None:
     )
 
     assert smoke.total_timesteps == 3000
-    assert training.total_timesteps == 300000
-    assert smoke.n_steps == 1000
-    assert training.n_steps == 1000
+    assert training.total_timesteps == 1000000
+    assert smoke.n_steps == 1024
+    assert training.n_steps == 1024
     assert smoke.checkpoint.save_frequency == 1000
-    assert training.checkpoint.save_frequency == 10000
+    assert training.checkpoint.save_frequency == 20000
     assert smoke.total_timesteps % smoke.n_steps == 0
     assert training.total_timesteps % training.n_steps == 0
     for config in (smoke, training):

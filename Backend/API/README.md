@@ -1,15 +1,18 @@
-# AI House — Energy Data API & Occupancy Simulation
+# AI House — Energy Data API and MVP Backend
 
-A unified energy data API for a two-room smart house (living room + bedroom) in
-Halifax, Nova Scotia. It integrates real weather data, official electricity
-tariffs, a physics-based heating model, and a trained machine-learning model
-behind a single REST API — and exposes the house as a versioned simulation
-environment (observations, typed commands, playback trajectories, and annual
-evaluation) that other components, such as a learning agent or a 3D playback
-frontend, can plug into.
+The backend has two related HTTP services for the two-room smart house:
+`api.py` provides the legacy energy-data API and dashboard, while `mvp_api.py`
+provides MVP policy-demo, run, and trajectory endpoints. The legacy service
+integrates weather data, electricity tariffs, a physics-based heating model,
+and a separate machine-learning energy predictor. The policy-demo service
+uses the shared simulator and RL policy registry.
 
 Built for the NSCC AI Programming final project (team project; this repository
 is the data / environment platform component).
+
+This guide covers the legacy energy-data API and its adjacent MVP routes.
+For service ownership and the distinction between the legacy simulator and
+the shared simulator policy-demo flow, see [BACKEND.md](BACKEND.md).
 
 ## Features
 
@@ -109,6 +112,7 @@ rejected with HTTP 400 and a descriptive error message.
 | `GET /api/mvp/policy-demo/policies` | Evaluation baseline and PPO policy versions, including availability |
 | `GET /api/mvp/policy-demo/scenarios` | Approved simulator occupancy profiles available for policy playback |
 | `POST /api/mvp/policy-demo/run` | Deterministically replay one selected evaluation policy in the authoritative simulator |
+| `GET /api/mvp/runs` | List MLflow runs or retrieve a run with bounded metric history |
 | `GET /api/mvp/runs/trajectory?runId=&from=&count=` | Retrieve a saved evaluation trajectory page |
 
 Tariff plans: `standard`, `tou` (Time-of-Use pilot), `tod` (Time-of-Day).
@@ -119,10 +123,10 @@ Scenarios: `routine`, `home`, `travel` (default `routine`).
 The policy demo is a separate, versioned contract from the legacy `/api/v1/*`
 data simulator and the original `/api/mvp/demo/run`. It runs the evaluation
 baseline (`rule-based-baseline-v1`) or the configured PPO checkpoint
-(`ppo-training-001` or `ppo-training-002`, trained with one or five
-environments respectively) through the same
-`Backend.simulator` environment used by evaluation. The PPO model is loaded
-once when the backend starts. A missing or
+(`ppo-training-001` through `ppo-training-004`) through the shared
+`Backend/simulator` environment used by evaluation. The policy registry maps
+those version IDs to their versioned local model paths; the registered models
+are loaded once per backend process when first needed. A missing or
 unloadable checkpoint is reported as unavailable; it never silently falls back
 to the baseline.
 
@@ -151,7 +155,7 @@ PYTHONPATH=../.. ../../.venv/bin/python mvp_api.py
 
 ```json
 {
-  "policyVersion": "ppo-training-002",
+  "policyVersion": "ppo-training-004",
   "scenario": "working_weekday",
   "seed": 42,
   "from": 0,
@@ -181,6 +185,12 @@ successful step.
 The MLflow database stores run metadata, not local artifact files. The
 trajectory artifact must remain available in the MLflow artifact store as well
 as the database; a database-only archive cannot restore trajectories.
+
+The training API defaults to `Backend/RL_Agent/reports/mlflow.db` and can be
+overridden with `MLFLOW_DB_PATH`. `GET /api/mvp/runs` exposes MLflow run
+metadata and bounded metric history. `GET /api/mvp/runs/trajectory` retrieves
+recorded evaluation artifacts in pages; it does not recompute a historical
+trajectory using a possibly different model.
 
 ### Commands example (§3.5)
 

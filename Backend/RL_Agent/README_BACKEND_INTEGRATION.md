@@ -69,7 +69,7 @@ from rl_agent.interface import SmartHomeAgent
 
 ```python
 agent = SmartHomeAgent(
-    model_path="reports/ppo_training_002.zip",
+    model_path="reports/ppo_training_004.zip",
     observation_mapper=observation_mapper,
 )
 ```
@@ -129,7 +129,10 @@ The values above are an example of a real inference result, not fixed output.
 | `rl_agent/env/observation_mapper.py` | Converts house state into model observations |
 | `rl_agent/decode/action_decoder.py` | Converts raw PPO actions into requested state and commands |
 | `rl_agent/train/offline_environment.py` | Creates the development/training simulator environment |
-| `reports/ppo_training_002.zip` | PPO Training 002 artifact (`n_envs=5`) |
+| `reports/ppo_training.zip` | PPO Training 001 artifact |
+| `reports/ppo_training_002.zip` | PPO Training 002 artifact |
+| `reports/ppo_training_003.zip` | PPO Training 003 artifact |
+| `reports/ppo_training_004.zip` | PPO Training 004 artifact; current registry default |
 
 ### Package namespace
 
@@ -391,7 +394,7 @@ Expected model:
 ```powershell
 Push-Location .\Backend\RL_Agent
 
-..\..\.venv\Scripts\python.exe -m rl_agent.train.cli --config configs/ppo_training.yaml --env-factory rl_agent.train.offline_environment:create_environment --final-model reports/ppo_training_002.zip --run-name ppo-training-002
+..\..\.venv\Scripts\python.exe -m rl_agent.train.cli --config configs/ppo_training.yaml --env-factory rl_agent.train.offline_environment:create_environment --final-model reports/ppo_training_004.zip --run-name ppo-training-004
 
 Pop-Location
 ```
@@ -404,7 +407,12 @@ Purpose:
 
 Expected model:
 
-`Backend/RL_Agent/reports/ppo_training_002.zip`
+`Backend/RL_Agent/reports/ppo_training_004.zip`
+
+The current `configs/ppo_training.yaml` sets a 1,000,000-timestep budget,
+five parallel environments, seed 42, and a 20,000-timestep checkpoint
+frequency. These are configuration values, not evidence that a run completed
+or that the policy meets evaluation goals.
 
 Configuration values, including the training timestep count and approval gates, are controlled by the corresponding YAML file.
 The CLI applies `ppo.n_envs` when creating the vectorized training environment
@@ -464,13 +472,13 @@ The trained model can be checked independently.
 From `Backend/RL_Agent`:
 
 ```powershell
-..\..\.venv\Scripts\python.exe -m zipfile -t reports/ppo_training_002.zip
+..\..\.venv\Scripts\python.exe -m zipfile -t reports/ppo_training_004.zip
 ```
 
 Then verify that Stable-Baselines3 can load it:
 
 ```powershell
-..\..\.venv\Scripts\python.exe -c "from stable_baselines3 import PPO; model = PPO.load('reports/ppo_training_002.zip'); print('Model loaded successfully'); print('Observation space:', model.observation_space); print('Action space:', model.action_space)"
+..\..\.venv\Scripts\python.exe -c "from stable_baselines3 import PPO; model = PPO.load('reports/ppo_training_004.zip'); print('Model loaded successfully'); print('Observation space:', model.observation_space); print('Action space:', model.action_space)"
 ```
 
 Expected:
@@ -556,7 +564,9 @@ Compare the trained PPO agent against the rule-based baseline using the same sim
 ---
 
 
-**Current trained model:** `reports/ppo_training_002.zip` (PPO Training 002, `n_envs=5`)
+**Current registry-default model path:** `reports/ppo_training_004.zip`.
+The backend reports this policy as unavailable until that artifact exists and
+loads successfully.
 
 **Public inference class:** `SmartHomeAgent`
 

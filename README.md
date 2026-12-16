@@ -230,6 +230,7 @@ pnpm build
 
 ## Project documentation
 
+- [Final project report and verified status snapshot](docs/FINAL_PROJECT_REPORT.md)
 - [MVP requirements and acceptance criteria](MVP_REQUIREMENTS.md)
 - [RL Agent architecture](Backend/RL_Agent/architecture.md)
 - [RL implementation checklist](Backend/RL_Agent/IMPLEMENTATION_CHECKLIST.md)
